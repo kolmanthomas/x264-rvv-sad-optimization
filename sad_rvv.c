@@ -9,8 +9,7 @@ int pixel_sad_16x16_rvv_optimized(uint8_t *pix1, intptr_t stride1,
     size_t vl = __riscv_vsetvl_e8m1(16);
 
     // 32-bit accumulator vector initialized to 0
-    size_t vl_acc = __riscv_vsetvlmax_e32m4();
-    vuint32m4_t v_acc = __riscv_vmv_v_x_u32m4(0, vl_acc);
+    vuint32m4_t v_acc = __riscv_vmv_v_x_u32m4(0, vl);
 
     // Process 2 rows per iteration: 16 rows / 2 = 8 iterations
     for (int y = 0; y < 8; y++) {
@@ -44,8 +43,8 @@ int pixel_sad_16x16_rvv_optimized(uint8_t *pix1, intptr_t stride1,
     }
 
     // Final horizontal reduction
-    vuint32m1_t v_sum = __riscv_vmv_v_x_u32m1(0, vl_acc);
-    v_sum = __riscv_vredsum_vs_u32m4_u32m1(v_acc, v_sum, vl_acc);
+    vuint32m1_t v_sum = __riscv_vmv_v_x_u32m1(0, 1);
+    v_sum = __riscv_vredsum_vs_u32m4_u32m1(v_acc, v_sum, vl);
     return (int)__riscv_vmv_x_s_u32m1_u32(v_sum);
 }
 
